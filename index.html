@@ -183,6 +183,15 @@ footer a { color: var(--ink); font-weight: 600; text-decoration-color: var(--ora
 .pergunta { white-space: nowrap; text-wrap: nowrap; font-size: min(40px, calc((100vw - 36px) / 9.8)); }
 
 /* celular: topo mais enxuto, pra primeira tela mostrar 2 capas e o começo da fileira de baixo */
+/* Tela de "abrir o Reel" quando a pessoa chega no Safari vindo do Instagram */
+.abrir { position: fixed; inset: 0; z-index: 50; background: rgba(18,16,14,.92); display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+.abrir-card { width: min(300px, 100%); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.abrir-card .cover { width: 62%; }
+.abrir-card .cover .tipo { display: none; }
+.abrir-card b { font: 850 30px/.95 var(--display); font-stretch: 64%; color: var(--orange); text-transform: uppercase; text-wrap: balance; }
+.abrir-ir { display: block; width: 100%; box-sizing: border-box; padding: 15px 16px 16px; border-radius: 999px; background: var(--orange); color: var(--bg); font: 800 20px/1 var(--display); font-stretch: 70%; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; }
+.abrir-fechar { background: none; border: 0; color: var(--muted); font: 14px var(--body); text-decoration: underline; text-underline-offset: 3px; padding: 6px; cursor: pointer; }
+
 @media (max-width: 519px) {
   body { padding-top: max(12px, env(safe-area-inset-top, 0px)); }
   .wrap { gap: 9px; }
@@ -278,6 +287,11 @@ const MOSTRAR_SELO = false;
 const CAT = window.CATALOGO || { titulos: [] };
 const TITULOS = CAT.titulos;
 const PERFIL = "https://www.instagram.com/quemovie/";
+// iPhone dentro do navegador do Instagram: link de Reel abre a versão web, não o app.
+const NO_INSTA = /Instagram/i.test(navigator.userAgent) && /iPhone|iPad|iPod/i.test(navigator.userAgent);
+// Piloto: só estes Reels saem pro Safari (Bom Comportamento). Pra valer pra todos, trocar a checagem.
+const PILOTO = ["Df4yV8oSMW2"];
+function reelId(t) { const m = (t.link || "").match(/\/(?:reel|p)\/([^/?#]+)/); return m ? m[1] : null; }
 TITULOS.forEach((t, i) => { t.n = TITULOS.length - i; });
 
 const ondeTxt = t => (t.onde && t.onde.length) ? t.onde.join(", ") : "";
@@ -417,6 +431,11 @@ function render() {
   for (const t of lista) {
     const li = el("li", "item"), a = el("a");
     a.href = t.link || PERFIL;
+    const rid = reelId(t);
+    if (NO_INSTA && rid && PILOTO.includes(rid)) {
+      // dentro do Instagram o Reel abre na versão web; sai pro Safari e abre de lá
+      a.href = "instagram://extbrowser/?url=" + encodeURIComponent(location.origin + location.pathname + "?abrir=" + rid);
+    }
     a.setAttribute("aria-label", t.titulo + (t.link ? ", ver o vídeo no Instagram" : ", ver no perfil do Instagram"));
     a.append(capa(t));
     const cap = el("div", "cap");
@@ -451,6 +470,23 @@ window.addEventListener("hashchange", () => aplicar(location.hash.slice(1)));
 const tipoInicial = new URLSearchParams(location.search).get("tipo");
 if (tipoInicial) { const b = document.querySelector('.tipo button[data-tipo="' + tipoInicial + '"]'); if (b) b.click(); }
 aplicar(location.hash.slice(1));
+
+// Chegou no Safari vindo do Instagram (?abrir=ID): um toque abre o Reel no app.
+(function () {
+  const id = new URLSearchParams(location.search).get("abrir");
+  const t = id && CAT.titulos.find(x => reelId(x) === id);
+  if (!t || NO_INSTA) return;
+  const fundo = el("div", "abrir");
+  const card = el("div", "abrir-card");
+  card.append(capa(t));
+  card.append(el("b", null, t.titulo));
+  const ir = el("a", "abrir-ir", "Ver o vídeo no Instagram");
+  ir.href = t.link;
+  const fechar = el("button", "abrir-fechar", "Ver o catálogo");
+  fechar.type = "button";
+  fechar.addEventListener("click", () => { fundo.remove(); history.replaceState(null, "", location.pathname + location.hash); });
+  card.append(ir, fechar); fundo.append(card); document.body.append(fundo);
+})();
 </script>
 </body>
 </html>
