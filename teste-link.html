@@ -10,24 +10,24 @@
   h1 { font-size: 20px; margin: 0 0 6px; }
   p { margin: 0 0 22px; color: #b9b0a4; font-size: 15px; }
   a { display: block; margin: 0 0 14px; padding: 16px; border-radius: 12px; background: #ff5a1f; color: #12100e; font-weight: 700; text-decoration: none; text-align: center; }
-  a.reel { background: #f3ede4; }
-  small { display: block; font-weight: 400; font-size: 13px; }
   .lugar { font-size: 22px; font-weight: 800; color: #ff5a1f; margin-bottom: 18px; }
 </style>
 </head>
 <body>
-<h1>Teste 3</h1>
+<h1>Teste 4</h1>
 <div class="lugar" id="lugar"></div>
 <p id="instr"></p>
-<a id="sair" href="instagram://extbrowser/?url=https%3A%2F%2Fquemovie.com.br%2Fteste-link.html%3Fv%3D3">1. Sair do Instagram<small>vai perguntar se pode abrir fora — toque em Open/Abrir</small></a>
-<a class="reel" href="https://www.instagram.com/reel/Df4yV8oSMW2/">2. Abrir o Reel<small>Bom Comportamento</small></a>
+<a id="reel" href="https://www.instagram.com/reel/Df4yV8oSMW2/">Abrir o Reel (Bom Comportamento)</a>
 <script>
   var noInsta = /Instagram/i.test(navigator.userAgent);
   document.getElementById("lugar").textContent = noInsta ? "Você está DENTRO do Instagram" : "Você está no SAFARI";
   document.getElementById("instr").textContent = noInsta
-    ? "Toque no botão 1."
-    : "Agora toque no botão 2 e veja se abre o Reel no app do Instagram.";
-  if (!noInsta) document.getElementById("sair").style.display = "none";
+    ? "Se não apareceu nenhuma pergunta pra abrir fora, o teste falhou."
+    : "Deu certo a saída sozinha. Agora toque no botão e veja se abre o Reel no app.";
+  if (noInsta) {
+    // tenta sair pro Safari sozinho, sem toque
+    location.href = "instagram://extbrowser/?url=" + encodeURIComponent("https://quemovie.com.br/teste-link.html?v=6");
+  }
 </script>
 </body>
 </html>
