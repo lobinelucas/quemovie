@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teste de link</title>
+<style>
+  body { margin: 0; padding: 24px 16px; background: #12100e; color: #f3ede4; font: 17px/1.4 -apple-system, system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p { margin: 0 0 22px; color: #b9b0a4; font-size: 15px; }
+  a { display: block; margin: 0 0 14px; padding: 16px; border-radius: 12px; background: #ff5a1f; color: #12100e; font-weight: 700; text-decoration: none; text-align: center; }
+  small { display: block; font-weight: 400; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Teste: abrir o Reel no app</h1>
+<p>Toque em cada botão (volte pra cá entre um e outro) e veja qual abre o Reel do Bom Comportamento direto no app do Instagram.</p>
+<a href="https://www.instagram.com/reel/Df4yV8oSMW2/">A<small>link normal (como é hoje)</small></a>
+<a href="instagram://media?id=4033194876845213110">B<small>chamando o app direto</small></a>
+<a href="#" id="c">C<small>app direto, e se falhar cai no link normal</small></a>
+<script>
+document.getElementById("c").addEventListener("click", function (e) {
+  e.preventDefault();
+  var ok = false;
+  document.addEventListener("visibilitychange", function () { if (document.hidden) ok = true; });
+  location.href = "instagram://media?id=4033194876845213110";
+  setTimeout(function () { if (!ok) location.href = "https://www.instagram.com/reel/Df4yV8oSMW2/"; }, 1500);
+});
+</script>
+</body>
+</html>
