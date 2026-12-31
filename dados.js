@@ -1,6 +1,6 @@
 // Catálogo do site. Sentimentos, selo e links podem ser editados à mão; o "onde" é atualizado por atualizar_streaming.py.
 window.CATALOGO = {
-  "atualizado": "2026-12-30",
+  "atualizado": "2026-12-31",
   "fonte": "JustWatch via TMDB",
   "titulos": [
     {
